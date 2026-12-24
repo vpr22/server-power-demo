@@ -2451,7 +2451,7 @@ VIEW.jobs = async (root, sub, hooks, mount) => {
       <div class="small">New or unusual on the server, sent to your phone${d.security.at ? `, last checked ${F.ago(d.security.at)}` : ""}. If it was you, accept it and it counts as normal from now on. If it wasn't, leave it and look into it.</div></div></div>
       ${secOk ? `<div style="margin:4px 0 14px">${secF.map((x, i) => `<div style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)"><span style="flex:1 1 150px;min-width:0;overflow-wrap:anywhere">${esc(x)}</span><button class="btn" type="button" data-sec="${i}"${secBusy ? " disabled" : ""} aria-label="Accept: ${esc(x)}">Accept</button>${canOut(x) ? `<button class="btn danger" type="button" data-out="${i}"${outBusy ? " disabled" : ""} aria-label="Shut them out: ${esc(x)}">${outBusy ? "Shutting out…" : "Shut them out"}</button>` : ""}</div>${canOut(x) && VIEW.jobs.outAsk === x && !outBusy ? outAsk(x) : ""}`).join("")}</div>
       ${secF.length > 1 ? `<button class="btn pri" type="button" data-sec="all"${secBusy ? " disabled" : ""}>${ic("shield")}${secBusy ? "Accepting…" : `Accept all ${secF.length}`}</button>` : secBusy ? `<span class="small">Accepting…</span>` : ""}
-      <p class="small" style="margin-top:8px">Accepting takes up to a minute, and your phone gets a note listing what was accepted. Anything you don't accept stays here and keeps the job marked failed. Not accepting does not block anything${outJ ? `: for a sign-in that wasn't you, press Shut them out. A strange port or account you have to remove on the server` : `: to shut something out, remove the key, account or port itself`}.</p>`
+      <p class="small" style="margin-top:8px">Accepting takes a few seconds, and your phone gets a note listing what was accepted. Anything you don't accept stays here and keeps the job marked failed. Not accepting does not block anything${outJ ? `: for a sign-in that wasn't you, press Shut them out. A strange port or account you have to remove on the server` : `: to shut something out, remove the key, account or port itself`}.</p>`
         : `<ul style="margin:4px 0 14px;padding-left:20px;line-height:1.7">${secF.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="small">To accept, run <code>python3 ~/jobs/sign-in-check.py --accept</code> on the server.</p>`}${goneHtml}`;
     const nexts = jobs.filter((j) => j.next).sort((a, b) => a.next - b.next), nx = nexts[0], lastRun = d.runs[0], failed = d.runs.filter((r) => r.result === "failed"), active = jobs.filter((j) => ["running", "queued"].includes(jobState(j)));
     q("job-stats").innerHTML = `
@@ -2519,25 +2519,42 @@ VIEW.jobs = async (root, sub, hooks, mount) => {
     } catch (e) { it.choice = before; toast(`Not saved: ${e.message}`); }
     loadGarden();
   };
+  const settled = async (findings, done, not) => {
+    const here = () => findings.some((x) => ((d.security && d.security.findings) || []).includes(x));
+    let idleFor = 0;
+    for (let i = 0; i < 50 && root.isConnected; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      try { d = await api("/api/jobs"); } catch (e) { continue; }
+      if (!root.isConnected) return;
+      draw();
+      const j = d.jobs.find((x) => x.id === not.job);
+      if (!here()) return toast(done, 5000);
+      idleFor = j && ["queued", "running"].includes(jobState(j)) ? 0 : idleFor + 1;
+      if (idleFor > 2) return toast(not.text, 7000);
+    }
+  };
   const acceptSec = async (which) => {
     const all = (d.security && d.security.findings) || [], findings = which === "all" ? all : [all[+which]].filter(Boolean);
     if (!findings.length) return;
     if (DEMO) { d.security.findings = all.filter((x) => !findings.includes(x)); draw(); return toast("Demo: accepted on this page only. On the server the change counts as normal from now on, and the phone gets a note.", 6000); }
-    VIEW.jobs.secBusy = true; draw();
+    let sent = false; VIEW.jobs.secBusy = true; draw();
     try {
       const r = await fetch("/api/security/accept", { method: "POST", headers: { "Content-Type": "application/json", "X-Server-Power": "1" }, body: JSON.stringify({ findings }) });
-      if (r.ok) toast(findings.length > 1 ? `Accepting ${findings.length} findings. It takes up to a minute.` : "Accepting it. It takes up to a minute."); else { const e = await r.json().catch(() => ({})); toast(e.error || "The server would not accept it.", 6000); }
+      sent = r.ok; if (r.ok) toast(findings.length > 1 ? `Accepting ${findings.length} findings…` : "Accepting it…"); else { const e = await r.json().catch(() => ({})); toast(e.error || "The server would not accept it.", 6000); }
     } catch (e) { toast("Could not reach the server."); }
-    VIEW.jobs.secBusy = false; reload(true);
+    VIEW.jobs.secBusy = false; await reload(true);
+    if (sent) settled(findings, "Accepted.", { job: "security-accept", text: "Not accepted. Its job in the list below says why." });
   };
   const shutOut = async (finding) => {
     if (DEMO) { const [user, address] = finding.slice(32).split(" from "), k = (d.security.signins[finding] || {}).key; VIEW.jobs.outAsk = null; d.security.findings = d.security.findings.filter((x) => x !== finding); d.security.shut_out = [{ finding, at: now(), user, address, blocked: true, keys: k ? [k] : [], sessions: 1 }, ...(d.security.shut_out || [])]; draw(); return toast("Demo: shut out on this page only. On the server this blocks the address, removes the key, ends the session and tells the phone.", 6000); }
     VIEW.jobs.outAsk = null; VIEW.jobs.outBusy = true; draw();
+    let sent = false;
     try {
       const r = await fetch("/api/security/shut-out", { method: "POST", headers: { "Content-Type": "application/json", "X-Server-Power": "1" }, body: JSON.stringify({ finding }) });
-      if (r.ok) toast("Shutting them out. It takes up to a minute, and your phone gets the result.", 6000); else { const e = await r.json().catch(() => ({})); toast(e.error || "The server would not do it.", 6000); }
+      sent = r.ok; if (r.ok) toast("Shutting them out… Your phone gets the result too.", 6000); else { const e = await r.json().catch(() => ({})); toast(e.error || "The server would not do it.", 6000); }
     } catch (e) { toast("Could not reach the server."); }
-    VIEW.jobs.outBusy = false; reload(true);
+    VIEW.jobs.outBusy = false; await reload(true);
+    if (sent) settled([finding], "Shut out.", { job: "ssh-shutout", text: "Not done. Its job in the list below says why." });
   };
   root.addEventListener("click", (ev) => {
     const ob = ev.target.closest("[data-out]"), all = (d.security && d.security.findings) || [];
