@@ -12,6 +12,7 @@ This demo is one web page with an invented home lab and family. Nothing you do i
 - Open **Power** and click a row under "Who used the power".
 - Open **Automations**, click a job to see its history, then snooze an open alert.
 - On the same page, press **Accept** on a change the security check found, or **Shut them out** beside the SSH sign-in.
+- Open **Apps & AI** and click an app: **Logs** shows its last lines, and **Restart** asks first, then acts it out.
 - Open **Server**, then **Hardware**: point at a part of the blueprint, and switch between Drawing and Photo.
 - Press **Ask** and pick a question, such as "Which drive will fill up first?"
 - Open **Media** or **AI**, and try the light and dark button at the top right.
