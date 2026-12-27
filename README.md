@@ -12,6 +12,7 @@ This demo is one web page with an invented home lab and family. Nothing you do i
 - Open **Power** and click a row under "Who used the power".
 - Open **Automations**, click a job to see its history, then snooze an open alert.
 - On the same page, press **Accept** on a change the security check found, or **Shut them out** beside the SSH sign-in.
+- Open **Server**, then **Hardware**: point at a part of the blueprint, and switch between Drawing and Photo.
 - Press **Ask** and pick a question, such as "Which drive will fill up first?"
 - Open **Media** or **AI**, and try the light and dark button at the top right.
 - It works on a phone too.
@@ -22,3 +23,11 @@ This demo is one web page with an invented home lab and family. Nothing you do i
 - Every name, title, price and number is made up.
 - Ask has a set list of questions here. The real one passes other questions to an AI model running on the server.
 - Buttons that need a server, such as starting a job, only say what they would do.
+
+## Photo credits
+
+The Hardware page shows an invented mini PC over photos of similar ones, from Wikimedia Commons. Each was straightened and cropped, and is shared under the same license, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+- [Intel NUC6 inside](https://commons.wikimedia.org/wiki/File:Intel_NUC6_inside.jpg) by Laserlicht
+- [Intel NUC5PPYH, front](https://commons.wikimedia.org/wiki/File:Intel_NUC5PPYH_-_Front.jpg) by Namenloser Hobbyhistoriker
+- [Intel NUC5PPYH, back](https://commons.wikimedia.org/wiki/File:Intel_NUC5PPYH_-_Back.jpg) by Namenloser Hobbyhistoriker
