@@ -11,6 +11,7 @@ This demo is one web page with an invented home lab and family. Nothing you do i
 - Drag across the **Timeline** on the Overview: everything above it answers for that moment.
 - Open **Power** and click a row under "Who used the power".
 - Open **Automations**, click a job to see its history, then snooze an open alert.
+- There too, press **See the timeline** for every job run a day back and a day ahead, or find a job by name.
 - On the same page, press **Accept** on a change the security check found, or **Shut them out** beside the SSH sign-in.
 - Open **Apps & AI** and click an app: **Logs** shows its last lines, and **Restart** asks first, then acts it out.
 - Open **Server**, then **Hardware**: point at a part of the blueprint, and switch between Drawing and Photo.
