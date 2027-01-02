@@ -8,7 +8,8 @@ This demo is one web page with an invented home lab and family. Nothing you do i
 
 ## Things to try
 
-- Drag across the **Timeline** on the Overview: everything above it answers for that moment.
+- Drag across the **Timeline** on the Overview: the rings at the top show that moment.
+- On the Overview, open the tabs: **What it costs** sits behind the rings, **Needs you**, **Chores** and **This week** behind the health score.
 - Open **Power** and click a row under "Who used the power".
 - Open **Automations**, click a job to see its history, then snooze an open alert.
 - There too, press **See the timeline** for every job run a day back and a day ahead, or find a job by name.
